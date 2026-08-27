@@ -1,0 +1,1 @@
+start msedge --app="%~dp0index.html"

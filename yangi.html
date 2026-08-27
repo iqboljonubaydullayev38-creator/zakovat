@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zakovat - Ijtimoiy Soha Superviziyasi</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-image: url('bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      color: #f1c40f;
+      font-size: 46px;
+      margin-top: 0;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-align: center;
+      text-shadow: 2px 2px 10px rgba(0,0,0,0.9);
+    }
+
+    #menu {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 18px;
+      width: 95vw;
+      max-width: 1500px;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 62px;
+      font-weight: bold;
+      background: linear-gradient(145deg, #2980b9, #3498db);
+      color: white;
+      border: 4px solid #1f618d;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+      transition: all 0.2s ease-in-out;
+      height: 120px;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      background: linear-gradient(145deg, #3498db, #5adeff);
+    }
+
+    .btn.used {
+      background: #7f8c8d !important;
+      border-color: #95a5a6 !important;
+      color: #bdc3c7 !important;
+      cursor: default;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+
+    .btn.failed {
+      background: linear-gradient(145deg, #c0392b, #e74c3c) !important;
+      border-color: #ff5252 !important;
+      color: #ffffff !important;
+      cursor: default;
+      box-shadow: 0 0 30px rgba(231, 76, 60, 0.9) !important;
+      transform: none !important;
+    }
+
+    .card {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(44, 62, 80, 0.96);
+      padding: 40px;
+      border-radius: 25px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+      border: 4px solid #f1c40f;
+      width: 90vw;
+      max-width: 1200px;
+      min-height: 55vh;
+      text-align: center;
+      box-sizing: border-box;
+      position: relative;
+      transition: border-color 0.3s ease;
+      backdrop-filter: blur(5px);
+    }
+
+    .card.time-over {
+      border-color: #e74c3c !important;
+      box-shadow: 0 0 35px rgba(231, 76, 60, 0.8);
+    }
+
+    .card h2 {
+      color: #f39c12;
+      font-size: 44px;
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    #timer {
+      font-size: 38px;
+      font-weight: bold;
+      color: #2ecc71;
+      background-color: #1a252f;
+      padding: 10px 35px;
+      border-radius: 50px;
+      border: 2px solid #2ecc71;
+      margin: 10px 0 20px 0;
+      transition: 0.3s;
+    }
+
+    #timer.warning {
+      color: #e74c3c;
+      border-color: #e74c3c;
+      animation: blink 0.8s infinite;
+    }
+
+    #timer.stopped {
+      color: #3498db;
+      border-color: #3498db;
+      animation: none;
+    }
+
+    @keyframes blink {
+      0% { opacity: 1; }
+      50% { opacity: 0.4; }
+      100% { opacity: 1; }
+    }
+
+    .card p {
+      font-size: 34px;
+      color: #ecf0f1;
+      margin: 20px 0 30px 0;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .action-btn {
+      padding: 18px 35px;
+      font-size: 24px;
+      font-weight: bold;
+      background-color: #2ecc71;
+      color: white;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+      transition: 0.2s;
+    }
+
+    .action-btn:hover {
+      background-color: #27ae60;
+      transform: scale(1.03);
+    }
+
+    .ready-btn {
+      background-color: #e67e22;
+      box-shadow: 0 5px 15px rgba(230, 126, 34, 0.4);
+    }
+
+    .ready-btn:hover {
+      background-color: #d35400;
+    }
+
+    .ready-btn:disabled {
+      background-color: #7f8c8d;
+      box-shadow: none;
+      cursor: default;
+      transform: none;
+    }
+
+    /* Muallif yozuvi: pastga surildi, 20% kattalashtirildi va ko'k rang berildi */
+    footer {
+      margin-top: 25px;
+      font-size: 19px;
+      font-weight: bold;
+      color: #5adeff;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.9);
+      letter-spacing: 1px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Superviziya Zakovat O'yini</h1>
+
+  <div id="menu"></div>
+
+  <div id="questionBox" class="card">
+    <h2 id="number">Savol № 1</h2>
+    <div id="timer">⏱️ Vaqt: 30 sek</div>
+    <p id="question"></p>
+    
+    <div class="button-group">
+      <button id="readyBtn" class="action-btn ready-btn" onclick="stopTimer()">⏱️ Tayyorman (Vaqtni to'xtatish)</button>
+      <button class="action-btn" onclick="showAnswer()">Javobni ko'rsatish</button>
+    </div>
+  </div>
+
+  <div id="answerBox" class="card">
+    <h2 style="color: #2ecc71;">Javob</h2>
+    <p id="answer"></p>
+    <button class="action-btn" onclick="backMenu()">Bosh menyuga qaytish</button>
+  </div>
+
+  <!-- Dastur muallifi yozuvi -->
+  <footer>Dastur muallifi: Ubaydullayev Iqboljon</footer>
+
+  <script>
+    const clickSound = new Audio("click.mp3");
+    clickSound.volume = 0.7;
+
+    const questionSound = new Audio("savol.mp3");
+    const tikTakSound = new Audio("tik-tak.mp3"); 
+    tikTakSound.loop = false; 
+
+    const timeoutSound = new Audio("timeout.mp3"); 
+    const nextQuestionSound = new Audio("next-question.mp3"); 
+    
+    const bgMusic = new Audio("bg-music.mp3");
+    bgMusic.loop = true;
+    bgMusic.volume = 0.3;
+
+    const data = [
+      { question: "Bolalarni zo'ravonlikdan himoya qilish sohasini tartibga soluvchi kamida ikkita normativ-huquqiy hujjatni ayting.", answer: "1) PF 256 (24.12.2025 yil)<br>2) VM 48 (09.02.2026 yil)<br>3) VM 440 (14.07.2025 yil)<br>4) O'RQ 996 (14.11.2024 yil)" },
+      { question: "Maslou piramidasi bo'yicha 5 ta asosiy ehtiyojlarni sanang?", answer: "1. Fiziologik<br>2. Xavfsizlik<br>3. Mehr-muhabbat<br>4. Hurmat va e'tibor<br>5. O'zini ro'yobga chiqarish" },
+      { question: "Saxovat va ko'mak jamg'armasi mablag'larini MFY larga taqsimot qilinishida ushbu MFY dagi qaysi ko'rsatkichlar hisobga olingan holda taqsimot qilinadi?", answer: "1. Aholi soni<br>2. NBSH lar soni<br>3. Ijtimoiy reeytdagi oilalar soni" },
+      { question: "Kichik hajmli ijtimoiy ko'mak markazlariga nechtagacha bola joylashtirilishi mumkin?", answer: "10 tagacha" },
+      { question: "Ijtimoiy ish standarti bo'yicha ijtimoiy xodim bir yil mobaynida nechtagacha keys yuritishi mumkinligi belgilangan?", answer: "100 tagacha, zaruriy hollarda 130 tagacha" },
+      { question: "\"Saxovat va ko'mak\" jamg'armasi hisobidan kommunal xarajatlar uchun BXMning necha barobarigacha yordam ajratiladi?", answer: "1-barobarigacha" },
+      { question: "Ijtimoiy ish to'g'risida qonunning nechanchi moddalari 2027-yil 1-yanvardan kuchga kiradi?", answer: "22- va 30-moddalari" },
+      { question: "Ijtimoiy ish to'g'risida qonun kuchga kirgan sana va raqami?", answer: "23.07.2026-yil № 1159" },
+      { question: "Madad xizmatidan bepul foydalanish uchun fuqaro Bartel va Lauton shkalalari bo'yicha necha baldan past bo'lishi kerak?", answer: "62-baldan" },
+      { question: "Davlat ta'minotidagi oilalarga necha kvt li quyosh paneli subsidiyasi asosida o'rnatib berilishi mumkin?", answer: "7–10 kvt" },
+      { question: "Ijtimoiy ish to'g'risida qonun necha bob va necha moddadan iborat?", answer: "8-bob, 48 moddadan" },
+      { question: "Ijtimoiy yetimlik nima?", answer: "Bolani ota-onasi tirik bo'lishiga qaramay, ularning g'amxo'rligi va tarbiyasidan mahrum bo'lgan bolaning holati." },
+      { question: "Davlat ta'minotidagi oilalarga foizsiz kredit shaklidagi summalar qancha miqdorgacha berilishi mumkin?", answer: "BXM 75 barobarigacha" },
+      { question: "Madad uylaridagi fuqarolar uchun kuniga qancha miqdorda mablag' ajratiladi (2026-yilda)?", answer: "BXM ning 53 % miqdorida" },
+      { question: "PQ 171 (08.05.2025-yil) nima haqida?", answer: "Faol hayotga qadam dasturi haqida" },
+      { question: "Ijtimoiy himoya va ijtimoiy ish bir-biridan farqi nimada?", answer: "Ijtimoiy himoya: bu Davlatning ijtimoiy siyosati va tizimi. Ijtimoiy ish: bu ijtimoiy xodimning kasbiy faoliyati" },
+      { question: "Ijtimoiy ish to'g'risida qonunning 6-bobi nima haqida?", answer: "Ijtimoiy xodimlar haqida" },
+      { question: "Oila da ta'limga kirish imkoniyatini yetishmasligi qaysi hatar guruhiga mos keladi?", answer: "Iqtisodiy hatarlar guruhiga" },
+      { question: "5-ta hatar guruhlarini sanang?", answer: "Iqtisodiy, tibbiy, oilaviy, jamiyatga adaptatsiya va tashqi hatarlar" },
+      { question: "Ijtimoiy himoya milliy agentligi Farg'ona viloyat boshqarmasi rahbari kim (FIO to'liq)?", answer: "Islomov Saidfarrux Jamshidxon o'g'li" },
+      { question: "Oilaga kirish bo'yicha metodikaga asosan to'rtinchi qadam nima?", answer: "Munosabatlarni kuzatish" },
+      { question: "Aylada ijtimoiy yetimlikning mavjudligi qaysi hatar guruhiga mos keladi?", answer: "Oilaviy hatarlar guruhiga" },
+      { question: "Ijtimoiy himoya milliy agentligi rahbari kim (FIO to'liq)?", answer: "Olloyorov Mansurbek Polvonovich" },
+      { question: "Ijtimoiy ish standarti qachon qabul qilingan va standart raqami?", answer: "O'zMST 549:2025" },
+      { question: "Ijtimoiy ish to'g'risida qonunda belgilangan ijtimoiy ishning prinsiplarini ayting.", answer: "Qonuniylik, inson huquqlarini hurmat qilish, ijtimoiy mutanosiblik, professionallik va tizimlilik." },
+      { question: "Diskriminatsiya nima?", answer: "Shaxsni muayyan belgisi sababli kamsitish" },
+      { question: "PF-258 bo'yicha nogironligi bo'lgan shaxslarni bandligini ta'minlash bo'yicha qanday dastur ko'zda tutilgan (dastur nomi)?", answer: "Teng imkon-inklyuziv bandlik" },
+      { question: "Multidissiplinar jamoa nima?", answer: "Turli soha mutaxassislaridan iborat guruh." },
+      { question: "Saxovat va ko'mak jamg'armasi mablag'laridan foydalanish qaysi me'yoriy hujjat bilan tartibga solingan (VM)?", answer: "Vazirlar Mahkamasining 23.07.2025-yildagi 462-sonli qarori" },
+      { question: "Nogironligi bo'lgan shaxsga kun davomida qarab turish, parvarishlash, ijtimoiylashtirish va reabilitatsiya tadbirlarini amalga oshirishga qaratilgan ijtimoiy xizmat bu?", answer: "Yangi kun xizmati" }
+    ];
+
+    const menu = document.getElementById("menu");
+    const questionBox = document.getElementById("questionBox");
+    const answerBox = document.getElementById("answerBox");
+    const question = document.getElementById("question");
+    const answer = document.getElementById("answer");
+    const number = document.getElementById("number");
+    const timerElement = document.getElementById("timer");
+    const readyBtn = document.getElementById("readyBtn");
+
+    let current = 0;
+    let timerInterval = null;
+    let timeLeft = 30;
+    let isTimeOver = false;
+    let buttons = [];
+
+    window.onload = function() {
+      playBgMusic();
+    }
+
+    function playBgMusic() {
+      try {
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(e => console.log(e));
+      } catch(e) {}
+    }
+
+    function stopAllAudio() {
+      try {
+        questionSound.pause();
+        tikTakSound.pause();
+        timeoutSound.pause();
+        nextQuestionSound.pause();
+        bgMusic.pause();
+      } catch(e) {}
+    }
+
+    for (let i = 0; i < data.length; i++) {
+      let btn = document.createElement("button");
+      btn.className = "btn";
+      btn.innerHTML = i + 1;
+
+      btn.onclick = function() {
+        if (!btn.classList.contains("used") && !btn.classList.contains("failed")) {
+          openQuestion(i);
+        }
+      }
+
+      menu.appendChild(btn);
+      buttons.push(btn);
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = 30;
+      isTimeOver = false;
+      
+      questionBox.classList.remove("time-over");
+      timerElement.className = "";
+      timerElement.innerHTML = "⏱️ Vaqt: " + timeLeft + " sek";
+      
+      readyBtn.disabled = false;
+      readyBtn.innerHTML = "⏱️ Tayyorman (Vaqtni to'xtatish)";
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerElement.innerHTML = "⏱️ Vaqt: " + timeLeft + " sek";
+
+        if (timeLeft === 10) {
+          timerElement.classList.add("warning");
+          try {
+            tikTakSound.currentTime = 0;
+            tikTakSound.play().catch(e => console.log(e));
+          } catch(e) {}
+        }
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          stopAllAudio();
+          
+          try {
+            timeoutSound.currentTime = 0;
+            timeoutSound.play().catch(e => console.log(e));
+          } catch(e) {}
+
+          isTimeOver = true;
+          timerElement.classList.add("warning");
+          timerElement.innerHTML = "❌ VAQT TUGADI!";
+          questionBox.classList.add("time-over");
+          
+          readyBtn.disabled = true;
+          markCurrentButton();
+        }
+      }, 1000);
+    }
+
+    function markCurrentButton() {
+      if (isTimeOver) {
+        buttons[current].classList.remove("used");
+        buttons[current].classList.add("failed");
+      } else {
+        if (!buttons[current].classList.contains("failed")) {
+          buttons[current].classList.add("used");
+        }
+      }
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      try {
+        questionSound.pause();
+        tikTakSound.pause();
+      } catch(e) {}
+      
+      timerElement.classList.remove("warning");
+      timerElement.classList.add("stopped");
+      timerElement.innerHTML = "⏸️ Vaqt to'xtatildi (" + timeLeft + " sek)";
+      
+      readyBtn.disabled = true;
+      readyBtn.innerHTML = "✅ Vaqt to'xtatildi";
+    }
+
+    function openQuestion(i) {
+      stopAllAudio();
+
+      try {
+        clickSound.currentTime = 0;
+        clickSound.play().catch(e => console.log(e));
+      } catch(e) {}
+
+      try {
+        questionSound.currentTime = 0;
+        questionSound.play().catch(e => console.log(e));
+      } catch(e) {}
+
+      current = i;
+      number.innerHTML = "Savol № " + (i + 1);
+      question.innerHTML = data[i].question;
+
+      menu.style.display = "none";
+      questionBox.style.display = "flex";
+
+      startTimer();
+    }
+
+    function showAnswer() {
+      clearInterval(timerInterval);
+      try {
+        questionSound.pause();
+        tikTakSound.pause();
+      } catch(e) {}
+
+      markCurrentButton();
+
+      questionBox.style.display = "none";
+      answer.innerHTML = data[current].answer;
+      answerBox.style.display = "flex";
+    }
+
+    function backMenu() {
+      clearInterval(timerInterval);
+      stopAllAudio();
+
+      markCurrentButton();
+
+      questionBox.style.display = "none";
+      answerBox.style.display = "none";
+      menu.style.display = "grid";
+
+      try {
+        nextQuestionSound.currentTime = 0;
+        nextQuestionSound.play().catch(e => console.log(e));
+      } catch(e) {}
+
+      nextQuestionSound.onended = function() {
+        playBgMusic();
+      };
+    }
+  </script>
+</body>
+</html>

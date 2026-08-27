@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zakovat O'yini - Versiyani Tanlash</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    h1 {
+      font-size: 40px;
+      margin-bottom: 40px;
+      color: #f1c40f;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+    }
+    .menu-container {
+      display: flex;
+      gap: 30px;
+    }
+    .version-btn {
+      padding: 20px 40px;
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      background: #27ae60;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      transition: 0.2s;
+      text-decoration: none;
+    }
+    .version-btn:hover {
+      transform: scale(1.05);
+      background: #2ecc71;
+    }
+    .version-btn.old {
+      background: #c0392b;
+    }
+    .version-btn.old:hover {
+      background: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Superviziya Zakovat O'yini</h1>
+  <p style="font-size: 22px; margin-bottom: 30px;">Iltimos, o'yin versiyasini tanlang:</p>
+
+  <div class="menu-container">
+    <a href="eski.html" class="version-btn old">1-Versiya (Eski)</a>
+    <a href="yangi.html" class="version-btn">2-Versiya (Yangi)</a>
+  </div>
+
+</body>
+</html>
